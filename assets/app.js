@@ -204,18 +204,11 @@ features.lens=({q,all,on,still})=>{
  const box=q('.lens');if(!box)return;
  const views=JSON.parse(q('#lens-data').textContent),note=q('.lensnote'),body=q('.map tbody'),plates=q('.plates');
  const buttons=all('button',box),start=note.innerHTML;
- const more=q('#projects .additional'),research=all('.study',more);
  function set(name,quiet){
   const v=views[name]||views.all;memory.lens=name;
   try{sessionStorage.setItem('aj-lens',name)}catch{}
   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lens===name));
   const rows=all('tr',body),was=new Map(rows.map(r=>[r,r.getBoundingClientRect().top]));
-  // Include the two Further research cards in Selected Work only in the theory view.
-  const includeResearch=!!v.includeResearch;
-  if(more.hidden!==includeResearch){
-   (includeResearch?plates:more).append(...research);
-   more.hidden=includeResearch;
-  }
   for(const id of v.order){
    const r=q('tr[data-id="'+id+'"]',body);if(r)body.append(r);
    const p=q('#'+id,plates);if(p)plates.append(p);
