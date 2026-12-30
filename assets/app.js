@@ -199,24 +199,33 @@ features.map=({q,all,on})=>{
  });
 };
 
-// Role views reorder the map and the projects and offer the matching CV.
+// Reorder the map and projects, then show the matching CV or research links.
 features.lens=({q,all,on,still})=>{
  const box=q('.lens');if(!box)return;
  const views=JSON.parse(q('#lens-data').textContent),note=q('.lensnote'),body=q('.map tbody'),plates=q('.plates');
  const buttons=all('button',box),start=note.innerHTML;
+ const more=q('#projects .additional'),research=all('.study',more);
  function set(name,quiet){
   const v=views[name]||views.all;memory.lens=name;
   try{sessionStorage.setItem('aj-lens',name)}catch{}
   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lens===name));
   const rows=all('tr',body),was=new Map(rows.map(r=>[r,r.getBoundingClientRect().top]));
+  // Include the two Further research cards in Selected Work only in the theory view.
+  const includeResearch=!!v.includeResearch;
+  if(more.hidden!==includeResearch){
+   (includeResearch?plates:more).append(...research);
+   more.hidden=includeResearch;
+  }
   for(const id of v.order){
    const r=q('tr[data-id="'+id+'"]',body);if(r)body.append(r);
    const p=q('#'+id,plates);if(p)plates.append(p);
   }
   rows.forEach(r=>r.classList.toggle('dim',!!v.fit&&!v.fit.includes(r.dataset.id)));
   all('.cvs li').forEach(li=>li.classList.toggle('fit',li.dataset.role===name));
-  note.hidden=!v.note;
-  if(v.note){
+  note.hidden=!v.note&&!v.noteTemplate;
+  if(v.noteTemplate){
+   note.replaceChildren(q(v.noteTemplate).content.cloneNode(true));
+  }else if(v.note){
    const link=q('.cvs li[data-role="'+name+'"] a').cloneNode(true);link.textContent='CV for this view (PDF)';
    note.replaceChildren(v.note+' ',link);
   }else note.innerHTML=start;
